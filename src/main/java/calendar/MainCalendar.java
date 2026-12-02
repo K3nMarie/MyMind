@@ -66,7 +66,8 @@ public class MainCalendar extends JPanel {
 
         //Clona la fecha actual y aplica el offset de semanas
         Calendar current = (Calendar) today.clone();
-        current.add(Calendar.WEEK_OF_YEAR, weekOffset);
+        current.add(Calendar.DAY_OF_MONTH, 7 * weekOffset);
+        current.add(Calendar.DAY_OF_MONTH, -(current.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY));
 
         int month = current.get(Calendar.MONTH);
         int year = current.get(Calendar.YEAR);
@@ -110,8 +111,8 @@ public class MainCalendar extends JPanel {
 
         //Obtiene el inicio de la semana (Domingo como base)
         Calendar start = (Calendar) today.clone();
-        start.add(Calendar.WEEK_OF_YEAR, weekOffset);
-        start.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
+        start.add(Calendar.DAY_OF_MONTH, 7 * weekOffset);
+        start.add(Calendar.DAY_OF_MONTH, -(start.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY));
 
         //Encabezados (D L M M J V S)
         for (String d : dayNames) {
@@ -119,6 +120,12 @@ public class MainCalendar extends JPanel {
             label.setFont(new Font("Arial", Font.BOLD, 12));
             panel.add(label);
         }
+
+        //Eventos de la semana (journal + tareas)
+        java.time.LocalDate weekStart = java.time.LocalDate.of(
+            start.get(Calendar.YEAR), start.get(Calendar.MONTH) + 1, start.get(Calendar.DAY_OF_MONTH));
+        java.util.Map<java.time.LocalDate, java.util.List<String>> events =
+            new database.DatabaseManager().getEvents(weekStart, weekStart.plusDays(6));
 
         //Iterador para recorrer los 7 dias
         Calendar iter = (Calendar) start.clone();
@@ -145,15 +152,23 @@ public class MainCalendar extends JPanel {
 
             dayPanel.add(label, BorderLayout.CENTER);
 
-            //Permite hacer click en los dias (PLACEHOLDER)
+            java.util.List<String> dayEvents = events.get(java.time.LocalDate.of(year, month, day));
+            if (dayEvents != null) {
+                JLabel count = new JLabel(dayEvents.size() + " ev.", JLabel.CENTER);
+                count.setFont(new Font("Arial", Font.PLAIN, 10));
+                dayPanel.add(count, BorderLayout.SOUTH);
+                dayPanel.setToolTipText("<html>" + String.join("<br>", dayEvents) + "</html>");
+            }
+
+            //Click en un dia: muestra sus eventos
             dayPanel.setCursor(new Cursor(Cursor.HAND_CURSOR));
             dayPanel.addMouseListener(new java.awt.event.MouseAdapter() {
                 public void mouseClicked(java.awt.event.MouseEvent e) {
 
-                    //PLACEHOLDER
-                    JOptionPane.showMessageDialog(dayPanel,
-                        "Día clickeado: " + day + "/" + month + "/" + year);
-                    //
+                    String body = (dayEvents == null) ? "Sin eventos" : String.join("\n", dayEvents);
+                    JOptionPane.showMessageDialog(dayPanel, body,
+                        timemanagement.Formatters.fmtDate(java.time.LocalDate.of(year, month, day), true),
+                        JOptionPane.INFORMATION_MESSAGE);
                 }
             });
 

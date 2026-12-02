@@ -39,6 +39,7 @@ public class MainWindowGUI extends JFrame {
         EventQueue.invokeLater(() -> {
             try {
                 FlatLightLaf.setup();
+                database.DatabaseManager.initSchema();
                 MainWindowGUI frame = new MainWindowGUI();
                 frame.setVisible(true);
             } catch (Exception e) {
@@ -133,7 +134,7 @@ public class MainWindowGUI extends JFrame {
                 break;
 
             case "Configuracion":
-                switchPanel(placeholderPanel);
+                switchPanel(new SettingsGUI(() -> switchPanel(new MainCalendar())));
                 break;
         }
     }
@@ -159,6 +160,7 @@ public class MainWindowGUI extends JFrame {
         clockLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         clockLabel.setHorizontalAlignment(SwingConstants.RIGHT);
 
+        clockLabel.setText(java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss")));
         startClock();
 
         topbar.add(toggleBtn, BorderLayout.WEST);

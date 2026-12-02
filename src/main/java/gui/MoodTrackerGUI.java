@@ -45,6 +45,16 @@ public class MoodTrackerGUI extends JPanel {
         topPanel.add(saveButton);
         topPanel.add(backButton);
 
+        //Botones rapidos (Gitflow: mood/index.php)
+        for (String quick : new String[]{ "Feliz", "Triste", "Enojado" }) {
+            JButton b = new JButton(quick);
+            b.addActionListener(e -> {
+                moodInput.setText(quick);
+                moodInput.requestFocus();
+            });
+            topPanel.add(b);
+        }
+
         add(topPanel, BorderLayout.NORTH);
 
         //CARDS PANEL (lista vertical de dias)
@@ -61,7 +71,7 @@ public class MoodTrackerGUI extends JPanel {
 
             //Evita guardar strings vacios
             if (!mood.trim().isEmpty()) {
-                moodFunc.addMood(mood);
+                moodFunc.addMood(mood.trim());
                 moodInput.setText("");
                 moodInput.requestFocus();
                 refreshCards(); //actualiza la UI
@@ -120,7 +130,7 @@ public class MoodTrackerGUI extends JPanel {
         JPanel card = new JPanel(new BorderLayout());
         card.setBorder(BorderFactory.createLineBorder(Color.GRAY));
 
-        JLabel title = new JLabel(date.toString());
+        JLabel title = new JLabel(timemanagement.Formatters.fmtDate(date, true));
         title.setFont(new Font("Segoe UI", Font.BOLD, 14));
 
         JPanel list = new JPanel();

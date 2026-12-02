@@ -8,6 +8,10 @@ xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/x
   <artifactId>MyMindNEW</artifactId>
   <version>0.0.1-SNAPSHOT</version>
 
+  <properties>
+    <maven.compiler.release>25</maven.compiler.release>
+  </properties>
+
 
 <dependencies>
 
@@ -25,5 +29,15 @@ xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/x
 </dependency>
 
 </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.16.0</version>
+      </plugin>
+    </plugins>
+  </build>
 
 </project>

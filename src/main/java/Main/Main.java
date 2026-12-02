@@ -11,6 +11,7 @@ public class Main {
 	    EventQueue.invokeLater(() -> {
 	        try {
 	            FlatLightLaf.setup(); // Apply modern look
+	            database.DatabaseManager.initSchema(); // Crea las tablas si no existen
 	            MainWindowGUI frame = new MainWindowGUI();
 	            frame.setVisible(true);
 	        } catch (Exception e) {

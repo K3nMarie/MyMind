@@ -26,6 +26,7 @@ public class TaskListGUI extends JPanel {
     private JTable table;
     private DefaultTableModel model;
     private JComboBox<String> comboTipo;
+    private JComboBox<String> comboEstado;
 
     private Runnable onBack;
 
@@ -74,7 +75,14 @@ public class TaskListGUI extends JPanel {
 
         btnBorrar.addActionListener(e -> borrarTarea());
 
-        fila2.add(new JLabel("ID:"));
+        comboEstado = new JComboBox<>(DatabaseManager.TASK_STATUSES);
+        JButton btnEstado = new JButton("Cambiar estado");
+        btnEstado.addActionListener(e -> cambiarEstado());
+
+        fila2.add(new JLabel("Estado:"));
+        fila2.add(comboEstado);
+        fila2.add(btnEstado);
+        fila2.add(new JLabel("   ID:"));
         fila2.add(txtIdBorrar);
         fila2.add(btnBorrar);
 
@@ -86,7 +94,12 @@ public class TaskListGUI extends JPanel {
         
         model = new DefaultTableModel(
                 new String[]{"ID", "Título", "Descripción", "Fecha", "Status", "Tipo"}, 0
-        );
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false; //las ediciones no se guardan en la base de datos
+            }
+        };
 
         table = new JTable(model);
         table.setRowHeight(22);
@@ -114,6 +127,11 @@ public class TaskListGUI extends JPanel {
         String fecha = txtFecha.getText();
         String tipo = (String) comboTipo.getSelectedItem();
 
+        if (nombre.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "El título no puede estar vacío");
+            return;
+        }
+
         String status = "sin hacer";
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -127,10 +145,7 @@ public class TaskListGUI extends JPanel {
             return;
         }
 
-        try {
-            DatabaseManager db = new DatabaseManager();
-            db.addTask(nombre, desc, status, tipo, dueDate);
-        } catch (Exception ex) {
+        if (!new DatabaseManager().addTask(nombre.trim(), desc, status, tipo, dueDate)) {
             JOptionPane.showMessageDialog(this, "Error al guardar la tarea");
             return;
         }
@@ -139,10 +154,35 @@ public class TaskListGUI extends JPanel {
         limpiarCampos();
     }
 
+    //Cambia el estado de la tarea seleccionada en la tabla (Gitflow: TaskController::status)
+    private void cambiarEstado() {
+
+        int row = table.getSelectedRow();
+
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Selecciona una tarea de la tabla");
+            return;
+        }
+
+        int id = (Integer) model.getValueAt(row, 0);
+
+        if (!new DatabaseManager().setTaskStatus(id, (String) comboEstado.getSelectedItem())) {
+            JOptionPane.showMessageDialog(this, "No se pudo cambiar el estado");
+            return;
+        }
+
+        actualizarTabla();
+    }
+
     private void borrarTarea() {
 
         try {
-            int id = Integer.parseInt(txtIdBorrar.getText());
+            String idText = txtIdBorrar.getText().trim();
+
+            //Si no se escribe un ID, usa la fila seleccionada
+            int id = idText.isEmpty() && table.getSelectedRow() >= 0
+                ? (Integer) model.getValueAt(table.getSelectedRow(), 0)
+                : Integer.parseInt(idText);
 
             DatabaseManager db = new DatabaseManager();
             db.deleteTask(id);

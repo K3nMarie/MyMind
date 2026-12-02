@@ -56,33 +56,22 @@ public class CalendarFunc extends JPanel {
 
 ///////////////
 
- //Obtiene la entrada del journal para una fecha
- private String getJournalEntryForDate(int day, int month, int year) {
+ //Obtiene journal + tareas del mes visible (una sola consulta por tabla)
+ private java.util.Map<Integer, String> getJournalEntriesForMonth(int month, int year) {
 
-     String entry = null;
+     java.time.LocalDate first = java.time.LocalDate.of(year, month + 1, 1);
 
-     String sql = "SELECT title FROM journal WHERE entry_date = ? LIMIT 1";
+     java.util.Map<Integer, String> entries = new java.util.HashMap<>();
 
-     try (
-         java.sql.Connection con = database.DatabaseConnector.getConnection();
-         java.sql.PreparedStatement ps = con.prepareStatement(sql)
-     ) {
+     for (java.util.Map.Entry<java.time.LocalDate, java.util.List<String>> e :
+             new database.DatabaseManager().getEvents(first, first.plusMonths(1).minusDays(1)).entrySet()) {
 
-         java.time.LocalDate date = java.time.LocalDate.of(year, month + 1, day);
-
-         ps.setDate(1, java.sql.Date.valueOf(date));
-
-         java.sql.ResultSet rs = ps.executeQuery();
-
-         if (rs.next()) {
-             entry = rs.getString("title");
-         }
-
-     } catch (Exception e) {
-         e.printStackTrace();
+         java.util.List<String> labels = e.getValue();
+         entries.put(e.getKey().getDayOfMonth(),
+             labels.get(0) + (labels.size() > 1 ? " (+" + (labels.size() - 1) + ")" : ""));
      }
 
-     return entry;
+     return entries;
  }
 
 ///////////////
@@ -135,12 +124,15 @@ public class CalendarFunc extends JPanel {
 
      JPanel dayPanel = new JPanel(new GridLayout(0, dayNames.length));
 
+     java.util.Map<Integer, String> journalEntries = getJournalEntriesForMonth(month, year);
+
      Calendar today = Calendar.getInstance();
      int tMonth = today.get(Calendar.MONTH);
      int tYear = today.get(Calendar.YEAR);
      int tDay = today.get(Calendar.DAY_OF_MONTH);
 
      Calendar calendar = Calendar.getInstance();
+     calendar.clear();
      calendar.set(year, month, 1);
 
      Calendar iterator = (Calendar) calendar.clone();
@@ -175,11 +167,13 @@ public class CalendarFunc extends JPanel {
 
          if ((lMonth == month) && (lYear == year)) {
 
-             int lDay = iterator.get(Calendar.DAY_OF_MONTH);
+             final int lDay = iterator.get(Calendar.DAY_OF_MONTH);
+             final int clickMonth = month;
+             final int clickYear = year;
              dayLabel.setText(Integer.toString(lDay));
 
              //Muestra entrada
-             String entry = getJournalEntryForDate(lDay, month, year);
+             String entry = journalEntries.get(lDay);
 
              if (entry != null) {
                  JLabel entryLabel = new JLabel(entry);
@@ -194,7 +188,7 @@ public class CalendarFunc extends JPanel {
                  public void mouseClicked(java.awt.event.MouseEvent e) {
 
                      java.time.LocalDate selectedDate =
-                         java.time.LocalDate.of(year, month + 1, lDay);
+                         java.time.LocalDate.of(clickYear, clickMonth + 1, lDay);
 
                      if (onDateClick != null) {
                          onDateClick.accept(selectedDate);

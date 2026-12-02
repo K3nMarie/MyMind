@@ -34,7 +34,7 @@ public class JournalGUI extends JPanel {
 
         //Campo de titulo
         titleField = new JTextField();
-        titleField.setBorder(BorderFactory.createTitledBorder("Titulo"));
+        titleField.setBorder(BorderFactory.createTitledBorder("Titulo - " + timemanagement.Formatters.fmtDate(entryDate, true)));
 
         //Area de contenido
         contentArea = new JTextArea();

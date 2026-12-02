@@ -40,5 +40,11 @@ public class CalendarGUI extends JPanel {
         });
 
         add(panel, BorderLayout.CENTER);
+
+        JButton back = new JButton("Volver");
+        back.addActionListener(e -> { if (onBack != null) onBack.run(); });
+        JPanel bottom = new JPanel();
+        bottom.add(back);
+        add(bottom, BorderLayout.SOUTH);
     }
 }

@@ -22,5 +22,8 @@ public abstract class TaskListAbstract {
     public String getTaskName() { return taskName; }
     public String getTaskDescription() { return taskDescription; }
 
+    public String getTaskStatus() { return taskStatus; }
+    public LocalDate getDueDate() { return dueDate; }
+
     public abstract String getDetails();
 }

@@ -26,6 +26,7 @@ public class TimerGUI extends JPanel {
     private JLabel label;         //Muestra el tiempo total restante
     private JLabel labelParcial;  //Muestra el tiempo hasta el siguiente descanso/estudio
     private JButton startButton;
+    private JButton stopButton;
     private JTextField horasInput;
 
     private TimerController controller;
@@ -69,6 +70,10 @@ public class TimerGUI extends JPanel {
         startButton = new JButton("Iniciar");
         startButton.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        stopButton = new JButton("Detener");
+        stopButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        stopButton.addActionListener(e -> controller.detener());
+
         JLabel inputLabel = new JLabel("Horas de estudio:");
         inputLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
@@ -89,6 +94,8 @@ public class TimerGUI extends JPanel {
         panel.add(horasInput);
         panel.add(Box.createRigidArea(new Dimension(0, 15)));
         panel.add(startButton);
+        panel.add(Box.createRigidArea(new Dimension(0, 5)));
+        panel.add(stopButton);
         panel.add(Box.createRigidArea(new Dimension(0, 15)));
         panel.add(backButton);
 
@@ -99,7 +106,16 @@ public class TimerGUI extends JPanel {
     }
 
     private void iniciarTimer() {
-        int horas = Integer.parseInt(horasInput.getText());
+        int horas;
+        try {
+            horas = Integer.parseInt(horasInput.getText().trim());
+        } catch (NumberFormatException ex) {
+            horas = 0;
+        }
+        if (horas <= 0) {
+            JOptionPane.showMessageDialog(this, "Ingresa un número entero de horas mayor que 0");
+            return;
+        }
         controller.iniciar(horas);
 
         tiempoInicial = horas * 3600;
@@ -141,7 +157,7 @@ public class TimerGUI extends JPanel {
         }
 
         //Mensaje cuando vuelve a estudiar
-        if (!controller.isEnDescanso() && mensajeDescansoMostrado) {
+        if (!controller.isTerminado() && !controller.isEnDescanso() && mensajeDescansoMostrado) {
             JOptionPane.showMessageDialog(this, "Vuelve a estudiar");
             mensajeDescansoMostrado = false;
         }
@@ -150,6 +166,13 @@ public class TimerGUI extends JPanel {
         if (controller.isTerminado()) {
             JOptionPane.showMessageDialog(this, "Has terminado tu tiempo de estudio");
         }
+    }
+
+    //Detiene el timer si el panel sale de pantalla (evita ticks y dialogos en segundo plano)
+    @Override
+    public void removeNotify() {
+        controller.detener();
+        super.removeNotify();
     }
 
     //Barra circular de progreso
